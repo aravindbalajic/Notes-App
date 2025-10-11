@@ -8,7 +8,7 @@ const protect = asyncHandler(async (req, res, next) => {
         try {
             token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            req.user = await User.findById(decoded.id).select('-password');
+            req.user = await User.findById(decoded.id).select('-password'); //this line set user details in req.user so that orher components can access this userb detail using the available jwt token
             next();
         } catch (error) {
             res.status(401);

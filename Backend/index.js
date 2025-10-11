@@ -36,6 +36,7 @@ app.use('/user',userRoute);
 app.use('/notes',noteRoute);
 
 
+
 const PORT = process.env.PORT;
 app.listen(PORT,()=>{
     console.log(`Server Started running at port: ${PORT}`);

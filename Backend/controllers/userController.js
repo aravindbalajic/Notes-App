@@ -43,7 +43,7 @@ const signin=async(req ,res)=>{
         const isMatch = await existingUser.matchPassword(password);
         //if(existingUser.password===password){
         if(isMatch){
-            res.json({islogedin:true,email,password,token:generateToken(existingUser._id)}); // Generate token on successful signin
+            res.json({islogedin:true,email,password,token:generateToken(existingUser._id),id:existingUser._id}); // Generate token on successful signin
             console.log("Loggin Successful")
             
         }
@@ -70,6 +70,7 @@ const deleteuser=async (req,res)=>{
         if(existingUser){
             await Users.deleteOne({ email:email });
             console.log("Deletion Performed");
+            res.send("User Deleted");
 
         }
         else{
@@ -83,4 +84,33 @@ const deleteuser=async (req,res)=>{
     }
 }
 
-module.exports={signup,signin,getusers,deleteuser};
+const updateUser=async(req,res)=>{
+    const user=await Users.findById(req.user._id);
+    try{
+        if(user){
+            user.firstName=req.body.firstName || user.firstName;
+            user.lastName=req.body.lastName || user.lastName;
+            user.email=req.body.email || user.email;
+            /*user.password=req.body.password || user.password;*/
+            const updatedUser=await user.save();
+            res.json({
+                _id:updatedUser._id,
+                firstName:updatedUser.firstName,
+                lastName:updatedUser.lastName,
+                email:updatedUser.email,
+                token:generateToken(updatedUser._id),
+            });
+        }
+        else{
+            res.status(404);
+            throw new Error("User not found");
+        }
+    }
+    catch(err){
+        console.error("Error during updating user:", err);
+    }
+}
+
+
+
+module.exports={signup,signin,getusers,deleteuser,updateUser};
