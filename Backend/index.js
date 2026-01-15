@@ -1,39 +1,41 @@
 const express = require('express');
-const notes = require('./data/notes')
+const notes = require('./data/notes');
 const dotenv = require('dotenv');
 const connectDB = require('./models/db');
-const cors = require('cors')
-//const User= require('./models/users')
-const userRoute = require('./routes/userRoute')
+const cors = require('cors');
+const path = require('path');
 
-const app=express();
-app.use(express.json());
-app.use(express.urlencoded({extended:true}));
-app.use(cors());
+const userRoute = require('./routes/userRoute');
+const noteRoute = require('./routes/noteRoute');
+
 dotenv.config();
 connectDB();
 
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cors());
 
+// API routes
+app.use('/user', userRoute);
+app.use('/notes', noteRoute);
 
-app.get('/',(req,res)=>{
-    res.send("Hello From backend");
-    console.log("Helo bknd");
-})
+// Serve React frontend (production build)
+const __dirname1 = path.resolve();
 
-/*app.get('/notes',(req,res)=>{
-    res.send(notes);
-    console.log(notes);
-})
+app.use(express.static(path.join(__dirname1, '/public')));
 
-app.get("/notes/:id",(req,res)=>{
-    const note=notes.find((n)=>n._id === req.params.id);
-    res.send(note);
-    console.log(note);
-})*/
+app.get('*', (req, res) => {
+  res.sendFile(path.resolve(__dirname1, 'public', 'index.html'));
+});
 
-app.use('/user',userRoute);
+// Basic API route (optional)
+app.get('/api', (req, res) => {
+  res.send(notes);
+  console.log("Hello Backend");
+});
 
-const PORT = process.env.PORT;
-app.listen(PORT,()=>{
-    console.log("Server Started running at port:"+PORT);
+const PORT = process.env.PORT || 6001;
+app.listen(PORT, () => {
+  console.log(`✅ Server started and running on port: ${PORT}`);
 });
